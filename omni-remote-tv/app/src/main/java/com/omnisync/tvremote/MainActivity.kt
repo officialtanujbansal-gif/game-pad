@@ -126,7 +126,13 @@ class MainActivity : Activity() {
         val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
             putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
         }
-        startActivityForResult(intent, REQUEST_DISCOVERABLE)
+        try {
+            startActivityForResult(intent, REQUEST_DISCOVERABLE)
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            startReceiverService()
+            statusText.text = "Bluetooth settings opened. Make this TV discoverable and pair it with your phone."
+        }
     }
 
     private fun startReceiverService() {
