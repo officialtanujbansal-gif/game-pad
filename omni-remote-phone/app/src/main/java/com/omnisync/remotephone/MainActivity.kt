@@ -261,7 +261,6 @@ class MainActivity : Activity() {
         statusText.text = "Connecting to TV over Bluetooth…"
         Thread({
             try {
-                adapter()?.cancelDiscovery()
                 val candidate = device.createRfcommSocketToServiceRecord(SERVICE_UUID)
                 candidate.connect()
                 socket = candidate
