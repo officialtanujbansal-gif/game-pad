@@ -2,52 +2,36 @@ package com.omnisync.tvremote
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
-import android.view.inputmethod.EditorInfo
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private lateinit var relayInput: EditText
     private lateinit var statusText: TextView
-    private lateinit var codeText: TextView
+    private lateinit var pairingText: TextView
     private lateinit var capabilityText: TextView
+    private lateinit var startButton: Button
 
     private val events = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                TvConnectionService.ACTION_STATUS -> {
-                    statusText.text = intent.getStringExtra("status") ?: "Waiting for relay"
-                    intent.getStringExtra("code")?.let { codeText.text = it }
-                    intent.getStringExtra("capability")?.let { capabilityText.text = it }
-                }
-                TvConnectionService.ACTION_PAIR_REQUEST -> {
-                    val requestId = intent.getStringExtra("requestId") ?: return
-                    val remoteName = intent.getStringExtra("remoteName") ?: "A phone"
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Approve phone pairing?")
-                        .setMessage("$remoteName wants permission to control this TV. Only approve devices you recognise.")
-                        .setNegativeButton("Decline") { _, _ -> decidePairing(requestId, false) }
-                        .setPositiveButton("Approve") { _, _ -> decidePairing(requestId, true) }
-                        .setCancelable(false)
-                        .show()
-                }
+            if (intent.action == BluetoothReceiverService.ACTION_STATUS) {
+                statusText.text = intent.getStringExtra("status") ?: "Bluetooth receiver ready"
+                pairingText.text = intent.getStringExtra("device") ?: pairingText.text
             }
         }
     }
@@ -58,85 +42,132 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(8, 9, 13)
         buildScreen()
         registerEvents()
-        relayInput.setText(getPreferences(Context.MODE_PRIVATE).getString("relay_url", ""))
+        refreshCapabilities()
         requestNotificationPermissionIfNeeded()
-        val saved = relayInput.text.toString().trim()
-        if (saved.isNotEmpty()) startConnection(saved)
-        statusText.text = if (saved.isEmpty()) "Enter your secure relay URL to begin" else "Starting TV connection…"
-        refreshCapabilityText()
     }
 
     private fun buildScreen() {
         val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(8, 9, 13)) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(28), dp(20), dp(28), dp(20))
+            setPadding(dp(28), dp(20), dp(28), dp(24))
         }
         scroll.addView(root)
         setContentView(scroll)
 
-        root.addView(text("OMNISYNC SYSTEMS  /  TV RECEIVER", 11, Color.rgb(255, 74, 91), true))
-        root.addView(text("OMNI REMOTE TV", 29, Color.WHITE, true), margin(top = 8))
-        root.addView(text("SECURE PHONE-TO-TV CONTROL", 11, Color.rgb(142, 149, 164), true), margin(top = 4))
+        root.addView(text("OMNISYNC SYSTEMS  /  BLUETOOTH RECEIVER", 11, Color.rgb(255, 74, 91), true))
+        root.addView(text("OMNI REMOTE TV", 30, Color.WHITE, true), margin(top = 8))
+        root.addView(text("DIRECT PHONE-TO-TV CONTROL", 11, Color.rgb(142, 149, 164), true), margin(top = 4))
 
-        statusText = text("Not connected", 14, Color.rgb(98, 222, 165), true)
-        root.addView(statusText, margin(top = 24))
+        statusText = text("Bluetooth receiver is stopped", 15, Color.rgb(98, 222, 165), true)
+        root.addView(statusText, margin(top = 25))
 
-        root.addView(text("PAIRING CODE", 10, Color.rgb(142, 149, 164), true), margin(top = 22))
-        codeText = text("------", 38, Color.WHITE, true).apply {
-            letterSpacing = 0.18f
-            gravity = Gravity.START
-        }
-        root.addView(codeText, margin(top = 2))
-        root.addView(text("Enter this code in the OmniRemote phone page. You must approve the phone on this TV.", 12, Color.rgb(157, 164, 177), false), margin(top = 5))
+        root.addView(text("PAIRING DEVICE", 10, Color.rgb(142, 149, 164), true), margin(top = 22))
+        pairingText = text("No phone connected", 21, Color.WHITE, true)
+        root.addView(pairingText, margin(top = 5))
 
-        root.addView(text("CLOUD RELAY ADDRESS (WSS)", 10, Color.rgb(142, 149, 164), true), margin(top = 22))
-        relayInput = EditText(this).apply {
-            setSingleLine(true)
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.rgb(111, 118, 132))
-            hint = "wss://your-relay-domain.example/ws"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(Color.rgb(23, 26, 36), Color.rgb(65, 70, 85), 10)
-        }
-        root.addView(relayInput, margin(top = 8))
+        startButton = button("START BLUETOOTH RECEIVER")
+        startButton.setOnClickListener { prepareBluetooth() }
+        root.addView(startButton, margin(top = 22))
 
-        val connectButton = button("SAVE ADDRESS  /  CONNECT")
-        connectButton.setOnClickListener {
-            val url = relayInput.text.toString().trim()
-            if (!url.startsWith("wss://")) {
-                statusText.text = "Use a secure wss:// relay URL for internet control"
-                return@setOnClickListener
-            }
-            getPreferences(Context.MODE_PRIVATE).edit().putString("relay_url", url).apply()
-            startConnection(url)
-            statusText.text = "Connecting to cloud relay…"
-        }
-        root.addView(connectButton, margin(top = 10))
+        val accessibilityButton = button("ENABLE REMOTE INPUT")
+        accessibilityButton.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        root.addView(accessibilityButton, margin(top = 10))
 
-        val accessButton = button("ENABLE REMOTE INPUT")
-        accessButton.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        root.addView(accessButton, margin(top = 10))
-
-        capabilityText = text("", 11, Color.rgb(255, 198, 105), false)
+        capabilityText = text("", 12, Color.rgb(255, 198, 105), false)
         root.addView(capabilityText, margin(top = 18))
 
-        root.addView(text("IMPORTANT", 10, Color.rgb(255, 74, 91), true), margin(top = 20))
-        root.addView(text("Keep this TV app allowed to run in the background. Navigation input requires the OmniRemote accessibility service. Full D-pad support uses Android 13 / API 33 or newer. On older Fire OS builds, only the system actions supported by that device will work until an alternate input adapter is added.", 11, Color.rgb(153, 160, 173), false), margin(top = 6))
-        root.addView(text("The relay only carries authenticated commands. It cannot turn a fully powered-off TV on; power control depends on the TV's own standby and network features.", 11, Color.rgb(118, 126, 141), false), margin(top = 12))
+        root.addView(text("HOW TO CONNECT", 10, Color.rgb(255, 74, 91), true), margin(top = 25))
+        root.addView(text(
+            "1. Press Start Bluetooth Receiver and allow the Bluetooth permissions.\n" +
+            "2. Allow the TV to become discoverable for up to five minutes.\n" +
+            "3. On your Android phone, pair with this TV in Bluetooth Settings.\n" +
+            "4. Open the OmniRemote Phone app and connect to the paired TV.\n" +
+            "5. Keep this receiver running. The Bluetooth link stays open while the remote is in use.",
+            12, Color.rgb(157, 164, 177), false
+        ), margin(top = 8))
+
+        root.addView(text("LOCAL CONNECTION ONLY", 10, Color.rgb(255, 74, 91), true), margin(top = 20))
+        root.addView(text(
+            "Bluetooth works only nearby, generally within the room or normal Bluetooth range. For control when the phone is away from home, use the separate internet remote mode. This TV receiver no longer opens a WebSocket connection.",
+            11, Color.rgb(118, 126, 141), false
+        ), margin(top = 6))
     }
 
-    private fun refreshCapabilityText() {
+    private fun prepareBluetooth() {
+        val permissions = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 31) {
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) permissions.add(Manifest.permission.BLUETOOTH_ADVERTISE)
+        }
+        if (permissions.isNotEmpty()) {
+            requestPermissions(permissions.toTypedArray(), REQUEST_BLUETOOTH_PERMISSIONS)
+            return
+        }
+        enableBluetoothThenDiscoverable()
+    }
+
+    private fun enableBluetoothThenDiscoverable() {
+        val adapter = (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+        if (adapter == null) {
+            statusText.text = "This TV does not expose a Bluetooth adapter"
+            return
+        }
+        if (!adapter.isEnabled) {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), REQUEST_ENABLE_BLUETOOTH)
+            return
+        }
+        makeDiscoverable()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun makeDiscoverable() {
+        val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
+            putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
+        }
+        startActivityForResult(intent, REQUEST_DISCOVERABLE)
+    }
+
+    private fun startReceiverService() {
+        val intent = Intent(this, BluetoothReceiverService::class.java)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        statusText.text = "Bluetooth receiver starting…"
+        startButton.text = "RENEW BLUETOOTH DISCOVERABILITY"
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            REQUEST_ENABLE_BLUETOOTH -> {
+                if (resultCode == RESULT_OK) makeDiscoverable()
+                else statusText.text = "Bluetooth must be enabled to receive remote commands"
+            }
+            REQUEST_DISCOVERABLE -> {
+                if (resultCode > 0) startReceiverService()
+                else statusText.text = "Discoverability was declined. Press Start Bluetooth Receiver to retry."
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_BLUETOOTH_PERMISSIONS) {
+            val allGranted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            if (allGranted) enableBluetoothThenDiscoverable()
+            else statusText.text = "Bluetooth permissions are required for the TV receiver"
+        }
+    }
+
+    private fun refreshCapabilities() {
         val enabled = isAccessibilityEnabled()
         val dpad = Build.VERSION.SDK_INT >= 33
         capabilityText.text = when {
-            !enabled && dpad -> "Setup needed: enable OmniRemote TV under Accessibility. Your OS exposes D-pad actions."
-            !enabled -> "Setup needed: enable OmniRemote TV under Accessibility. This OS is older than Android 13; D-pad support is device-dependent."
-            dpad -> "Accessibility enabled. This OS version exposes system-wide D-pad actions."
-            else -> "Accessibility enabled. Android " + Build.VERSION.RELEASE + " does not expose the newer system-wide D-pad actions."
+            !enabled && dpad -> "Setup needed: enable OmniRemote TV under Accessibility. Android 13+ D-pad actions are supported."
+            !enabled -> "Setup needed: enable OmniRemote TV under Accessibility. This TV OS is older than Android 13; directional input depends on its firmware."
+            dpad -> "Accessibility enabled. Android 13+ D-pad navigation is available."
+            else -> "Android " + Build.VERSION.RELEASE + " does not expose the newer system-wide D-pad actions."
         }
     }
 
@@ -146,37 +177,22 @@ class MainActivity : Activity() {
         return enabled.split(':').any { it.equals(component, ignoreCase = true) }
     }
 
-    private fun startConnection(url: String) {
-        val intent = Intent(this, TvConnectionService::class.java).putExtra(TvConnectionService.EXTRA_RELAY_URL, url)
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
-    }
-
-    private fun decidePairing(requestId: String, approved: Boolean) {
-        sendBroadcast(Intent(TvConnectionService.ACTION_PAIR_DECISION)
-            .setPackage(packageName)
-            .putExtra("requestId", requestId)
-            .putExtra("approved", approved))
-    }
-
     @Suppress("DEPRECATION")
     private fun registerEvents() {
-        val filter = IntentFilter().apply {
-            addAction(TvConnectionService.ACTION_STATUS)
-            addAction(TvConnectionService.ACTION_PAIR_REQUEST)
-        }
+        val filter = IntentFilter(BluetoothReceiverService.ACTION_STATUS)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(events, filter, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(events, filter)
     }
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        if (::capabilityText.isInitialized) refreshCapabilityText()
+        if (::capabilityText.isInitialized) refreshCapabilities()
     }
 
     override fun onDestroy() {
@@ -198,20 +214,23 @@ class MainActivity : Activity() {
         textSize = 12f
         letterSpacing = 0.06f
         setTextColor(Color.WHITE)
-        background = rounded(Color.rgb(174, 17, 39), Color.rgb(255, 73, 91), 10)
+        background = GradientDrawable().apply {
+            setColor(Color.rgb(174, 17, 39))
+            cornerRadius = dp(10).toFloat()
+            setStroke(dp(1), Color.rgb(255, 73, 91))
+        }
         isAllCaps = false
         minHeight = dp(48)
     }
 
-    private fun rounded(fill: Int, stroke: Int, radius: Int) = GradientDrawable().apply {
-        setColor(fill)
-        cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), stroke)
-    }
-
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
     private fun margin(top: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(top)
-        }
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
+
+    companion object {
+        private const val REQUEST_BLUETOOTH_PERMISSIONS = 101
+        private const val REQUEST_ENABLE_BLUETOOTH = 102
+        private const val REQUEST_DISCOVERABLE = 103
+        private const val REQUEST_NOTIFICATIONS = 104
+    }
 }
