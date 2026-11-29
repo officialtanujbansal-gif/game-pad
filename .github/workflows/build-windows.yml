@@ -90,10 +90,13 @@ jobs:
           Copy-Item $installer.FullName "$env:RUNNER_TEMP/OmniSync-Bridge-Setup.exe" -Force
           Copy-Item $portable.FullName "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" -Force
 
+          git lfs version
+          git lfs install --local
           git switch --orphan exe-download
           git clean -fdx
+          git lfs track "*.exe"
           Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Setup.exe" .
           Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" .
-          git add --force OmniSync-Bridge-Setup.exe OmniSync-Bridge-Portable.exe
+          git add --force .gitattributes OmniSync-Bridge-Setup.exe OmniSync-Bridge-Portable.exe
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish latest OmniSync Bridge Windows executables"
           git push --force origin HEAD:exe-download
