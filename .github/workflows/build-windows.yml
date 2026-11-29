@@ -15,7 +15,7 @@ on:
       - ".github/workflows/build-windows.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: omnisync-windows-${{ github.ref }}
@@ -78,3 +78,24 @@ jobs:
           path: release/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish stable direct-download EXE files
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path release -Filter '*Setup*.exe' | Select-Object -First 1
+          $portable = Get-ChildItem -Path release -Filter '*Portable*.exe' | Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer EXE not found in release/." }
+          if (-not $portable) { throw "Portable EXE not found in release/." }
+
+          Copy-Item $installer.FullName "$env:RUNNER_TEMP/OmniSync-Bridge-Setup.exe" -Force
+          Copy-Item $portable.FullName "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" -Force
+
+          git switch --orphan exe-download
+          git rm -r -f . 2>$null
+          $LASTEXITCODE = 0
+          Get-ChildItem -Force | Remove-Item -Recurse -Force
+          Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Setup.exe" .
+          Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" .
+          git add --force OmniSync-Bridge-Setup.exe OmniSync-Bridge-Portable.exe
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish latest OmniSync Bridge Windows executables"
+          git push --force origin HEAD:exe-download
