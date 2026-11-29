@@ -6,10 +6,10 @@ OmniSync Bridge is a Windows desktop and browser-based phone-to-PC controller pr
 
 The Android APKs below belong to the **separate OmniRemote TV Bluetooth companion project**, not to the OmniSync Bridge Windows/Gamepad application:
 
-- **[Download OmniRemote TV receiver APK](https://github.com/officialtanujbansal-gif/omni-remote-tv/releases/download/omni-remote-tv-latest/OmniRemote-TV.apk)** — for Android TV / Google TV / compatible Fire TV.
-- **[Download OmniRemote Phone companion APK](https://github.com/officialtanujbansal-gif/omni-remote-tv/releases/download/omni-remote-phone-latest/OmniRemote-Phone.apk)** — for an Android phone that pairs with the OmniRemote TV receiver.
+- **[Download OmniRemote TV receiver APK](https://raw.githubusercontent.com/officialtanujbansal-gif/omni-remote-tv/apk-download-tv/OmniRemote-TV.apk)** — for Android TV / Google TV / compatible Fire TV.
+- **[Download OmniRemote Phone companion APK](https://raw.githubusercontent.com/officialtanujbansal-gif/omni-remote-tv/apk-download-phone/OmniRemote-Phone.apk)** — for an Android phone that pairs with the OmniRemote TV receiver.
 
-These are direct GitHub Release asset links and are refreshed when their corresponding Android build workflow succeeds.
+These direct raw-file links are updated whenever their corresponding Android build workflow succeeds.
 
 ## OmniSync Bridge for Windows
 
