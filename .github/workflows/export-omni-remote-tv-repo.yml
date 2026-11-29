@@ -2,6 +2,16 @@ name: Export OmniRemote TV as Standalone Repository
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "omni-remote-tv/**"
+      - "omni-remote-phone/**"
+      - "phone-remote/**"
+      - "cloud-relay/**"
+      - "OMNIREMOTE-TV.md"
+      - ".github/workflows/export-omni-remote-tv-repo.yml"
 
 permissions:
   contents: read
