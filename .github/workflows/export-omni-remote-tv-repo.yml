@@ -1,0 +1,54 @@
+name: Export OmniRemote TV as Standalone Repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-tv-remote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Assemble standalone TV remote repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="omni-remote-tv-repo"
+          mkdir -p "$OUT/.github/workflows"
+          cp -R omni-remote-tv omni-remote-phone phone-remote cloud-relay "$OUT/"
+          cp OMNIREMOTE-TV.md "$OUT/README.md"
+          cp .github/workflows/build-omni-remote-tv.yml "$OUT/.github/workflows/"
+          cp .github/workflows/build-omni-remote-phone.yml "$OUT/.github/workflows/"
+          cp .github/workflows/test-omni-remote-relay.yml "$OUT/.github/workflows/"
+
+          cat > "$OUT/REPOSITORY-SPLIT.md" <<'EOF'
+          # Repository split
+
+          This standalone repository contains OmniRemote TV only.
+          The original OmniSync Bridge / Gamepad source remains in the separate
+          game-pad repository.
+
+          Contents:
+          - omni-remote-tv/: Bluetooth Classic TV receiver APK
+          - omni-remote-phone/: native Android phone remote APK
+          - phone-remote/: optional browser remote for internet mode
+          - cloud-relay/: optional internet relay, not used by Bluetooth mode
+
+          The Bluetooth and internet control modes are separate. Bluetooth mode
+          uses one persistent RFCOMM socket and does not open a WebSocket from
+          the TV receiver.
+          EOF
+
+          zip -qr OmniRemote-TV-Standalone-Repo.zip "$OUT"
+
+      - name: Upload standalone repository export
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniRemote-TV-Standalone-Repo
+          path: OmniRemote-TV-Standalone-Repo.zip
+          if-no-files-found: error
+          retention-days: 30
