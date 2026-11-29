@@ -2,9 +2,9 @@
 
 Download the latest Windows Gamepad app:
 
-- **[Download Windows installer (.exe)](https://media.githubusercontent.com/media/officialtanujbansal-gif/game-pad/exe-download/OmniSync-Bridge-Setup.exe)**
-- **[Download portable Windows app (.exe)](https://media.githubusercontent.com/media/officialtanujbansal-gif/game-pad/exe-download/OmniSync-Bridge-Portable.exe)**
+- **[Download Windows installer (.exe)](https://github.com/officialtanujbansal-gif/game-pad/raw/refs/heads/exe-download/OmniSync-Bridge-Setup.exe)**
+- **[Download portable Windows app (.exe)](https://github.com/officialtanujbansal-gif/game-pad/raw/refs/heads/exe-download/OmniSync-Bridge-Portable.exe)**
 
-These links are refreshed automatically whenever the Windows build workflow completes successfully.
+GitHub redirects these links to the stored Git LFS binary files. The download branch is refreshed automatically after a successful Windows build.
 
 **[Open the Gamepad project](https://github.com/officialtanujbansal-gif/game-pad)**
