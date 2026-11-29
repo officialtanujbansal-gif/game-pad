@@ -91,9 +91,9 @@ jobs:
           Copy-Item $portable.FullName "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" -Force
 
           git switch --orphan exe-download
-          git rm -r -f . 2>$null
-          $LASTEXITCODE = 0
-          Get-ChildItem -Force | Remove-Item -Recurse -Force
+          git rm -r -f -- .
+          if ($LASTEXITCODE -ne 0) { throw "Could not clear tracked files before publishing download branch." }
+          git clean -fdx
           Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Setup.exe" .
           Copy-Item "$env:RUNNER_TEMP/OmniSync-Bridge-Portable.exe" .
           git add --force OmniSync-Bridge-Setup.exe OmniSync-Bridge-Portable.exe
