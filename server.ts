@@ -135,7 +135,7 @@ function clampNum(v: unknown, lo: number, hi: number, fallback: number): number 
 function sanitizeSettings(input: unknown, base: SyncedSettings = DEFAULT_SETTINGS): SyncedSettings {
   if (!input || typeof input !== 'object') return { ...base };
   const raw = input as Record<string, unknown>;
-  const validLayouts = new Set(['gamepad', 'driving', 'mcpad', 'minecraft', 'fps', 'gta5', 'gta5drive', 'gta5air']);
+  const validLayouts = new Set(['gamepad', 'driving', 'mcpad', 'minecraft', 'fps', 'gta5', 'gta5drive', 'gta5air', 'gta5para']);
   const validTextures = new Set(['carbon', 'brushed-metal', 'ceramic']);
 
   const layout =
