@@ -829,7 +829,7 @@ export const TouchController: React.FC<TouchControllerProps> = ({
             <div
               key={it.id}
               style={baseStyle}
-              className={`pad-stick-well absolute flex items-center justify-center ${editOutlineClass}`}
+              className={`pad-stick-well absolute flex items-center justify-center ${it.cls?.includes('gta-stick') ? 'pad-gta-stick' : ''} ${editOutlineClass}`}
               onPointerDown={(e) => {
                 if (editMode) {
                   handleEditPointerDown(e, it);
