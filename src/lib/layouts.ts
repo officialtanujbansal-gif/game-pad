@@ -379,7 +379,8 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('phone', 'PHONE', 'up', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
     key('onlineMenu', 'MENU', 'm', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
     key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
-    key('special', 'SPECIAL', 'capslock', L(3, 52, 38, 8), { cls: 'btn gta-utility', sub: 'CAPS LOCK' });
+    key('special', 'SPECIAL', 'capslock', L(3, 52, 18, 8), { cls: 'btn gta-utility', sub: 'CAPS' });
+    key('grenade', 'GRENADE', 'g', L(23, 52, 18, 8), { cls: 'btn gta-fire', sub: 'G' });
     // Direct weapon slots sit above the camera surface, leaving the main touchpad clear.
     for (let i = 0; i < 9; i++) {
       key('weaponSlot' + (i + 1), String(i + 1), String(i + 1), M(-45 + i * 10, 20, 9, 6), {
@@ -415,6 +416,7 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('phone', 'PHONE', 'up', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
     key('onlineMenu', 'MENU', 'm', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
     key('pause', 'PAUSE', 'esc', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    key('bikeSprint', 'BIKE SPRINT', 'capslock', L(3, 40, 38, 10), { cls: 'btn gta-flight', sub: 'CAPSLOCK' });
 
     mouse('driveAim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'RMB' });
     mouse('driveFire', 'DRIVE-BY', 'left', R(4, 21, 22, 22), { cls: 'btn gta-fire', sub: 'LMB' });
