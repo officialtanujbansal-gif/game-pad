@@ -1,4 +1,4 @@
-export type LayoutId = 'gamepad' | 'driving' | 'mcpad' | 'minecraft' | 'fps' | 'gta5' | 'gta5drive' | 'gta5air';
+export type LayoutId = 'gamepad' | 'driving' | 'mcpad' | 'minecraft' | 'fps' | 'gta5' | 'gta5drive' | 'gta5air' | 'gta5para';
 
 export type OutputMode = 'pad' | 'kbm';
 
@@ -188,6 +188,18 @@ export const DEFAULT_PROFILES: GamepadProfile[] = [
     id: 'gta5-mobile-air-sea',
     name: 'GTA V — Aircraft / Submersible',
     layout: 'gta5air',
+    sens: 1.5,
+    gain: 1.2,
+    deadzone: 0.06,
+    vib: true,
+    tap: false,
+    audioClick: true,
+    updatedAt: 1700000000000,
+  },
+  {
+    id: 'gta5-mobile-parachute',
+    name: 'GTA V — Parachute',
+    layout: 'gta5para',
     sens: 1.5,
     gain: 1.2,
     deadzone: 0.06,
