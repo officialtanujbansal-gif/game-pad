@@ -135,7 +135,7 @@ function clampNum(v: unknown, lo: number, hi: number, fallback: number): number 
 function sanitizeSettings(input: unknown, base: SyncedSettings = DEFAULT_SETTINGS): SyncedSettings {
   if (!input || typeof input !== 'object') return { ...base };
   const raw = input as Record<string, unknown>;
-  const validLayouts = new Set(['gamepad', 'driving', 'mcpad', 'minecraft', 'fps']);
+  const validLayouts = new Set(['gamepad', 'driving', 'mcpad', 'minecraft', 'fps', 'gta5', 'gta5drive', 'gta5air']);
   const validTextures = new Set(['carbon', 'brushed-metal', 'ceramic']);
 
   const layout =
@@ -388,11 +388,13 @@ DEFAULT_RELAY = "${safeRelay}"
 
 KEY_VK = {c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"}
 KEY_VK.update({
-    "space": 0x20, "shift": 0xA0, "ctrl": 0xA2, "tab": 0x09, "esc": 0x1B,
+    "space": 0x20, "shift": 0xA0, "ctrl": 0xA2, "alt": 0xA4,
+    "capslock": 0x14, "tab": 0x09, "esc": 0x1B, "insert": 0x2D,
     "enter": 0x0D, "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27,
 })
+KEY_VK.update({f"num{i}": 0x60 + i for i in range(10)})
 KEY_VK.update({f"f{i}": 0x6F + i for i in range(1, 13)})
-EXTENDED_VK = {0x26, 0x28, 0x25, 0x27}
+EXTENDED_VK = {0x26, 0x28, 0x25, 0x27, 0x2D}
 MOUSE_FLAGS = {"left": (0x0002, 0x0004), "right": (0x0008, 0x0010), "middle": (0x0020, 0x0040)}
 
 
