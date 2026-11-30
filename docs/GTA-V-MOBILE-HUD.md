@@ -27,6 +27,7 @@ The top-center vehicle/gamepad icon cycles between the four GTA presets. The Lay
 - Hold Tab: weapon wheel.
 - 1–9: direct weapon category shortcuts.
 - R: reload.
+- G: grenade / sticky bomb.
 - Space: jump / climb.
 - F: enter a vehicle.
 - E: contextual action.
@@ -47,6 +48,7 @@ The top-center vehicle/gamepad icon cycles between the four GTA presets. The Lay
 - Q: radio station selector.
 - C: look behind; V: camera.
 - Shift / Ctrl: bike lean forward / backward.
+- Caps Lock: bicycle sprint; Q: bicycle front brake (bicycle context).
 
 ### Aircraft / submersible
 
