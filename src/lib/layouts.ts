@@ -66,9 +66,17 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     note: 'WASD throttle/yaw, numpad pitch/roll/targeting, landing gear, VTOL/hook, and underwater ascend/descend',
     accent: '#38bdf8',
   },
+  gta5para: {
+    id: 'gta5para',
+    title: 'GTA V — Parachute / Skydiving',
+    shortTitle: 'GTA Parachute',
+    out: 'kbm',
+    note: 'WASD canopy steering, deploy/detach, left/right canopy brakes, precision control and smoke',
+    accent: '#a3e635',
+  },
 };
 
-export const LAYOUT_ORDER: LayoutId[] = ['gamepad', 'driving', 'gta5', 'gta5drive', 'gta5air', 'mcpad', 'minecraft', 'fps'];
+export const LAYOUT_ORDER: LayoutId[] = ['gamepad', 'driving', 'gta5', 'gta5drive', 'gta5air', 'gta5para', 'mcpad', 'minecraft', 'fps'];
 
 /**
  * Pure responsive layout generator on a 190 x 100 ergonomic design canvas.
@@ -452,6 +460,37 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('airExit', 'EXIT', 'f', R(28, 76, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
     mouse('airMouseControl', 'MOUSE CTRL', 'left', R(4, 58, 22, 18), { cls: 'btn gta-aim', sub: 'HOLD · LMB' });
     key('airFire', 'FIRE', 'space', R(4, 78, 22, 14), { cls: 'btn gta-fire', sub: 'SPACE' });
+  } else if (name === 'gta5para') {
+    topBar();
+    add(
+      { id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo active', icon: 'gamepad', label: '' },
+      M(30, 3, 10, 8)
+    );
+    add(
+      { id: 'paraLook', kind: 'look', cls: 'look drive-look gta-look', label: 'DRAG TO LOOK', tap: false, fs: 0.16 },
+      M(-43, 26, 78, 68)
+    );
+    add({ id: 'paraMove', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+
+    // Canopy steering follows WASD. Q/E are the left/right brake inputs.
+    key('precision', 'PRECISION', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-flight', sub: 'SHIFT' });
+    key('breakLeft', 'BRAKE LEFT', 'q', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'Q' });
+    key('breakRight', 'BRAKE RIGHT', 'e', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('smoke', 'SMOKE', 'x', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: 'X' });
+    key('phone', 'PHONE', 'up', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('onlineMenu', 'MENU', 'm', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('camera', 'CAMERA', 'v', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+
+    mouse('deployParachute', 'DEPLOY', 'left', R(4, 4, 22, 18), { cls: 'btn gta-fire', sub: 'LMB / F' });
+    key('detachParachute', 'DETACH', 'f', R(28, 4, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('lookBehind', 'LOOK BACK', 'c', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('parachutePrecision', 'PRECISION', 'shift', R(4, 28, 22, 10), { cls: 'btn gta-flight', sub: 'SHIFT' });
+    key('parachuteBrakeL', 'LEFT BRAKE', 'q', R(4, 40, 22, 10), { cls: 'btn gta-utility', sub: 'Q' });
+    key('parachuteBrakeR', 'RIGHT BRAKE', 'e', R(4, 52, 22, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('parachuteSmoke', 'SMOKE', 'x', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'X' });
+    key('parachuteCamera', 'CAMERA', 'v', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+
   }
 
   return items;
