@@ -636,7 +636,11 @@ export const TouchController: React.FC<TouchControllerProps> = ({
           }
 
           if (it.ui === 'drive') {
-            const active = settings.layout === 'driving';
+            const gtaModes: LayoutId[] = ['gta5', 'gta5drive', 'gta5air'];
+            const active = settings.layout === 'driving' || gtaModes.includes(settings.layout);
+            const nextGtaMode: LayoutId =
+              settings.layout === 'gta5' ? 'gta5drive' :
+              settings.layout === 'gta5drive' ? 'gta5air' : 'gta5';
             return (
               <button
                 key={it.id}
@@ -648,7 +652,11 @@ export const TouchController: React.FC<TouchControllerProps> = ({
                 onClick={() => {
                   if (editMode) return;
                   triggerHaptic(settings.vib, settings.audioClick, 'toggle');
-                  onUpdateSettings({ layout: active ? 'gamepad' : 'driving' });
+                  if (gtaModes.includes(settings.layout)) {
+                    onUpdateSettings({ layout: nextGtaMode });
+                  } else {
+                    onUpdateSettings({ layout: settings.layout === 'driving' ? 'gamepad' : 'driving' });
+                  }
                 }}
                 className={`pad-btn absolute rounded-full border ${
                   active
@@ -678,7 +686,7 @@ export const TouchController: React.FC<TouchControllerProps> = ({
             <div
               key={it.id}
               style={baseStyle}
-              className={`pad-touchpad absolute flex flex-col items-center justify-center overflow-hidden ${editOutlineClass}`}
+              className={`pad-touchpad absolute flex flex-col items-center justify-center overflow-hidden ${it.cls?.includes('gta-look') ? 'pad-gta-look' : ''} ${editOutlineClass}`}
               onPointerDown={(e) => {
                 if (editMode) {
                   handleEditPointerDown(e, it);
@@ -799,8 +807,8 @@ export const TouchController: React.FC<TouchControllerProps> = ({
                 className="pointer-events-none absolute left-0 top-0 h-14 w-14 rounded-full bg-rose-500/30 opacity-0 blur-md transition-opacity duration-150"
               />
               <span className="pointer-events-none text-2xl leading-none text-rose-200/45">⌖</span>
-              <span className="pointer-events-none mt-1 text-[10px] font-semibold tracking-[0.18em] text-rose-200/60">
-                DRAG TO LOOK
+              <span className="pointer-events-none mt-1 text-[10px] font-semibold tracking-[0.12em] text-rose-100/75">
+                {it.label || 'DRAG TO LOOK'}
               </span>
               {editMode && (
                 <span
@@ -1065,6 +1073,12 @@ export const TouchController: React.FC<TouchControllerProps> = ({
           it.cls?.includes('mc-place') ? 'pad-mc-place' : '',
           it.cls?.includes('mc-jump') ? 'pad-mc-jump' : '',
           it.cls?.includes('mc-utility') ? 'pad-mc-utility' : '',
+          it.cls?.includes('gta-fire') ? 'pad-gta-fire' : '',
+          it.cls?.includes('gta-aim') ? 'pad-gta-aim' : '',
+          it.cls?.includes('gta-utility') ? 'pad-gta-utility' : '',
+          it.cls?.includes('gta-vehicle') ? 'pad-gta-vehicle' : '',
+          it.cls?.includes('gta-flight') ? 'pad-gta-flight' : '',
+          it.cls?.includes('gta-jump') ? 'pad-gta-jump' : '',
           isPressed ? 'is-pressed' : '',
           editOutlineClass,
         ]
