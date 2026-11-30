@@ -372,6 +372,12 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('onlineMenu', 'MENU', 'm', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
     key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
     key('special', 'SPECIAL', 'capslock', L(3, 52, 38, 8), { cls: 'btn gta-utility', sub: 'CAPS LOCK' });
+    // Direct weapon slots sit above the camera surface, leaving the main touchpad clear.
+    for (let i = 0; i < 9; i++) {
+      key('weaponSlot' + (i + 1), String(i + 1), String(i + 1), M(-45 + i * 10, 20, 9, 6), {
+        cls: 'btn tight gta-utility',
+      });
+    }
 
     // Right index/thumb cluster mirrors a mobile shooter: separate held RMB aim and LMB fire zones.
     mouse('aim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'HOLD · RMB' });
@@ -444,8 +450,8 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('hookVtol', 'HOOK / VTOL', 'e', R(28, 52, 18, 10), { cls: 'btn gta-vehicle', sub: 'E' });
     key('airLights', 'LIGHTS', 'h', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
     key('airExit', 'EXIT', 'f', R(28, 76, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
-    mouse('airFire', 'FIRE', 'left', R(4, 58, 22, 18), { cls: 'btn gta-fire', sub: 'LMB' });
-    key('airFireAlt', 'FIRE ALT', 'space', R(4, 78, 22, 14), { cls: 'btn gta-jump', sub: 'SPACE' });
+    mouse('airAim', 'AIM', 'right', R(4, 58, 22, 18), { cls: 'btn gta-aim', sub: 'RMB' });
+    mouse('airFire', 'FIRE', 'left', R(4, 78, 22, 14), { cls: 'btn gta-fire', sub: 'LMB' });
   }
 
   return items;
