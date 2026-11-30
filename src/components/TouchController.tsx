@@ -636,11 +636,12 @@ export const TouchController: React.FC<TouchControllerProps> = ({
           }
 
           if (it.ui === 'drive') {
-            const gtaModes: LayoutId[] = ['gta5', 'gta5drive', 'gta5air'];
+            const gtaModes: LayoutId[] = ['gta5', 'gta5drive', 'gta5air', 'gta5para'];
             const active = settings.layout === 'driving' || gtaModes.includes(settings.layout);
             const nextGtaMode: LayoutId =
               settings.layout === 'gta5' ? 'gta5drive' :
-              settings.layout === 'gta5drive' ? 'gta5air' : 'gta5';
+              settings.layout === 'gta5drive' ? 'gta5air' :
+              settings.layout === 'gta5air' ? 'gta5para' : 'gta5';
             return (
               <button
                 key={it.id}
