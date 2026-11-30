@@ -57,6 +57,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .drive-look{border-color:rgba(235,75,85,.48);color:rgba(255,205,208,.76)}
 .keyboard-look:before{top:30%;font-size:clamp(28px,4.6vw,42px)}
 .keyboard-look:after{top:65%;font-size:clamp(8px,1.15vw,10px)}
+.gta-fire{border-color:#ff765d;color:#fff7ed;background-image:linear-gradient(150deg,rgba(255,218,184,.28),transparent 42%),linear-gradient(180deg,#cf4b28,#6f211b);box-shadow:inset 0 1px 0 rgba(255,238,214,.3),0 0 14px rgba(249,90,50,.24),0 4px 10px rgba(0,0,0,.4)}
+.gta-aim{border-color:#67c9d5;color:#e7fbff;background-image:linear-gradient(150deg,rgba(185,247,255,.2),transparent 44%),linear-gradient(180deg,#205568,#102b3b)}
+.gta-utility{border-color:#72859a;color:#e5edf7;background-image:linear-gradient(150deg,rgba(205,222,244,.15),transparent 44%),linear-gradient(180deg,#39495b,#1b2735)}
+.gta-vehicle{border-color:#c99d4b;color:#fff2cf;background-image:linear-gradient(150deg,rgba(255,231,177,.2),transparent 44%),linear-gradient(180deg,#76551d,#332512)}
+.gta-flight{border-color:#54a9dc;color:#e3f5ff;background-image:linear-gradient(150deg,rgba(184,231,255,.2),transparent 44%),linear-gradient(180deg,#245b80,#142b42)}
+.gta-jump{border-color:#8fc86b;color:#efffe5;background-image:linear-gradient(150deg,rgba(218,255,194,.2),transparent 44%),linear-gradient(180deg,#416c2b,#1e351b)}
+.gta-look{border-color:rgba(87,211,225,.52);background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.18),rgba(20,37,48,.52) 48%,rgba(6,12,18,.42) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 30px rgba(34,211,238,.12),0 0 18px rgba(34,211,238,.12)}
+.gta-look:after{content:'DRAG TO AIM / LOOK'}
+.gta-stick{filter:drop-shadow(0 0 7px rgba(34,211,238,.2))}
 .look:active{filter:brightness(1.12)}
 .ui{background:linear-gradient(180deg,#303034,#19191d);border:1px solid rgba(194,55,65,.55);border-radius:8px;font-weight:700;color:#e5dfe0;letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 7px rgba(220,38,52,.16),0 2px 5px var(--sh)}
 .mode-switch{color:#ffb4b8;border-color:#b8444d;text-shadow:0 0 5px rgba(255,55,65,.25)}
@@ -147,6 +156,9 @@ const LAYOUTS = {
   mcpad:     { title: 'Minecraft - Controller', out: 'pad', note: 'Bedrock / Windows edition: use, attack, hotbar, inventory, sneak, jump, craft' },
   minecraft: { title: 'Minecraft Java - Keyboard', out: 'kbm', note: 'Keyboard + mouse: drag to look, hotbar, sneak, sprint', lookTap: true },
   fps:       { title: 'Keyboard + mouse', out: 'kbm', note: 'GTA V with keyboard controls, shooters, any PC game' },
+  gta5:      { title: 'GTA V — Mobile Combat', out: 'kbm', note: 'PUBG-style HUD: movement, aim, fire, cover, sprint, weapon wheel, reload, phone and actions' },
+  gta5drive: { title: 'GTA V — Cars / Bikes / Boats', out: 'kbm', note: 'WASD vehicle control, drive-by aim/fire, handbrake, horn, lights, radio, camera and bike lean' },
+  gta5air:   { title: 'GTA V — Aircraft / Submersible', out: 'kbm', note: 'WASD throttle/yaw, numpad pitch/roll/targeting, landing gear, hook/VTOL and underwater controls' },
 };
 
 function buildLayout(name, W, H) {
@@ -257,6 +269,75 @@ function buildLayout(name, W, H) {
     key('jump', 'JUMP', 'space', R(30, 62, 24, 24), { cls: 'btn mc-jump' });
     // Hotbar remains along the lower edge for quick thumb selection.
     for (let i = 0; i < 9; i++) key('slot' + (i + 1), String(i + 1), String(i + 1), M(-45 + i * 10, 88, 9.4, 10), { cls: 'btn tight mc-slot' });
+  } else if (name === 'gta5') {
+    topBar();
+    add({ id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo', icon: 'car', label: '' }, M(30, 3, 10, 8));
+    add({ id: 'gtaLook', kind: 'look', cls: 'look keyboard-look gta-look', label: 'DRAG TO AIM / LOOK', tap: false, fs: 0.16 }, M(-43, 26, 78, 68));
+    add({ id: 'move', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+    key('sprint', 'SPRINT', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD' });
+    key('cover', 'COVER', 'q', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'Q' });
+    key('weapon', 'WEAPON', 'tab', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD TAB' });
+    key('stealth', 'STEALTH', 'ctrl', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: 'CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD ALT' });
+    key('phone', 'PHONE', 'up', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('onlineMenu', 'MENU', 'm', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    key('special', 'SPECIAL', 'capslock', L(3, 52, 38, 8), { cls: 'btn gta-utility', sub: 'CAPS LOCK' });
+    for (let i = 0; i < 9; i++) key('weaponSlot' + (i + 1), String(i + 1), String(i + 1), M(-40 + i * 10, 20, 9, 6), { cls: 'btn tight gta-utility' });
+    mouse('aim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'HOLD · RMB' });
+    mouse('fire', 'FIRE', 'left', R(4, 21, 22, 22), { cls: 'btn gta-fire', sub: 'HOLD · LMB' });
+    key('reload', 'RELOAD', 'r', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'R' });
+    key('interact', 'ACTION', 'e', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('enterVehicle', 'VEHICLE', 'f', R(28, 40, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('camera', 'CAMERA', 'v', R(28, 52, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('jump', 'JUMP', 'space', R(4, 72, 22, 22), { cls: 'btn gta-jump', sub: 'SPACE' });
+  } else if (name === 'gta5drive') {
+    topBar();
+    add({ id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo active', icon: 'car', label: '' }, M(30, 3, 10, 8));
+    add({ id: 'driveLook', kind: 'look', cls: 'look drive-look gta-look', label: 'DRAG TO AIM / LOOK', tap: false, fs: 0.16 }, M(-43, 26, 78, 68));
+    add({ id: 'driveMove', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+    key('leanForward', 'BIKE LEAN +', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SHIFT' });
+    key('leanBack', 'BIKE LEAN −', 'ctrl', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD ALT' });
+    key('phone', 'PHONE', 'up', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('onlineMenu', 'MENU', 'm', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('pause', 'PAUSE', 'esc', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    mouse('driveAim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'RMB' });
+    mouse('driveFire', 'DRIVE-BY', 'left', R(4, 21, 22, 22), { cls: 'btn gta-fire', sub: 'LMB' });
+    key('horn', 'HORN', 'e', R(28, 4, 18, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('exitVehicle', 'EXIT', 'f', R(28, 16, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('lights', 'LIGHTS', 'h', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
+    key('camera', 'CAMERA', 'v', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', R(28, 52, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('radioWheel', 'RADIO', 'q', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD Q' });
+    key('handbrake', 'HANDBRAKE', 'space', R(4, 72, 22, 22), { cls: 'btn gta-jump', sub: 'SPACE' });
+  } else if (name === 'gta5air') {
+    topBar();
+    add({ id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo active', icon: 'car', label: '' }, M(30, 3, 10, 8));
+    add({ id: 'airLook', kind: 'look', cls: 'look drive-look gta-look', label: 'DRAG TO LOOK', tap: false, fs: 0.16 }, M(-43, 26, 78, 68));
+    add({ id: 'airMove', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+    key('subAscend', 'ASCEND', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SUB · SHIFT' });
+    key('subDescend', 'DESCEND', 'ctrl', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SUB · CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'ALT' });
+    key('phone', 'PHONE', 'up', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('pause', 'PAUSE', 'esc', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    key('camera', 'CAMERA', 'v', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('onlineMenu', 'MENU', 'm', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('pitchDown', 'PITCH ↓', 'num8', R(4, 4, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 8' });
+    key('pitchUp', 'PITCH ↑', 'num5', R(4, 16, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 5' });
+    key('rollLeft', 'ROLL ←', 'num4', R(4, 28, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 4' });
+    key('rollRight', 'ROLL →', 'num6', R(4, 40, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 6' });
+    key('targetLeft', 'TARGET ←', 'num7', R(28, 4, 18, 10), { cls: 'btn gta-utility', sub: 'NUM 7' });
+    key('targetRight', 'TARGET →', 'num9', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'NUM 9' });
+    key('landingGear', 'LAND GEAR', 'g', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'G' });
+    key('weaponCamera', 'WPN CAM', 'insert', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'INSERT' });
+    key('hookVtol', 'HOOK / VTOL', 'e', R(28, 52, 18, 10), { cls: 'btn gta-vehicle', sub: 'E' });
+    key('airLights', 'LIGHTS', 'h', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
+    key('airExit', 'EXIT', 'f', R(28, 76, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    mouse('airAim', 'AIM', 'right', R(4, 58, 22, 18), { cls: 'btn gta-aim', sub: 'RMB' });
+    mouse('airFire', 'FIRE', 'left', R(4, 78, 22, 14), { cls: 'btn gta-fire', sub: 'LMB' });
   } else if (name === 'fps') {
     lookArea(false);
     topBar();
@@ -518,7 +599,7 @@ function build() {
     else if (it.kind === 'look') bindLook(el, it);
     else if (it.ui === 'menu') el.addEventListener('click', openMenu);
     else if (it.ui === 'fs') el.addEventListener('click', goFullscreen);
-    else if (it.ui === 'drive') el.addEventListener('click', () => { S.layout = S.layout === 'driving' ? 'gamepad' : 'driving'; store.set('layout', S.layout); build(); });
+    else if (it.ui === 'drive') el.addEventListener('click', () => { const gtaModes = ['gta5', 'gta5drive', 'gta5air']; S.layout = gtaModes.includes(S.layout) ? gtaModes[(gtaModes.indexOf(S.layout) + 1) % gtaModes.length] : (S.layout === 'driving' ? 'gamepad' : 'driving'); store.set('layout', S.layout); build(); });
     else if (it.ui === 'status') el.addEventListener('click', () => { if (!authed && askPin()) sendAuth(); });
   }
   applyGamepadPositions();
