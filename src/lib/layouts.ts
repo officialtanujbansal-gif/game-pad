@@ -483,13 +483,8 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
 
     mouse('deployParachute', 'DEPLOY', 'left', R(4, 4, 22, 18), { cls: 'btn gta-fire', sub: 'LMB / F' });
-    key('detachParachute', 'DETACH', 'f', R(28, 4, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('parachuteUse', 'DEPLOY / DETACH', 'f', R(28, 4, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
     key('lookBehind', 'LOOK BACK', 'c', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
-    key('parachutePrecision', 'PRECISION', 'shift', R(4, 28, 22, 10), { cls: 'btn gta-flight', sub: 'SHIFT' });
-    key('parachuteBrakeL', 'LEFT BRAKE', 'q', R(4, 40, 22, 10), { cls: 'btn gta-utility', sub: 'Q' });
-    key('parachuteBrakeR', 'RIGHT BRAKE', 'e', R(4, 52, 22, 10), { cls: 'btn gta-utility', sub: 'E' });
-    key('parachuteSmoke', 'SMOKE', 'x', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'X' });
-    key('parachuteCamera', 'CAMERA', 'v', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
 
   }
 
