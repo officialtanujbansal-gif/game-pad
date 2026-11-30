@@ -233,6 +233,71 @@
     linear-gradient(180deg, #2d3a57, #171f31);
 }
 
+/* ---------- GTA V mobile-shooter HUD palette ---------- */
+.pad-gta-fire {
+  border-color: #ff765d;
+  color: #fff7ed;
+  background-image:
+    linear-gradient(150deg, rgba(255, 218, 184, 0.28), transparent 42%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #cf4b28, #6f211b);
+  box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.3), 0 0 16px rgba(249, 90, 50, 0.25), 0 5px 12px rgba(0, 0, 0, 0.42);
+}
+.pad-gta-fire.is-pressed {
+  border-color: #ffd0a8;
+  box-shadow: inset 0 2px 12px rgba(255, 225, 190, 0.35), 0 0 22px rgba(249, 90, 50, 0.62);
+}
+.pad-gta-aim {
+  border-color: #67c9d5;
+  color: #e7fbff;
+  background-image:
+    linear-gradient(150deg, rgba(185, 247, 255, 0.2), transparent 44%),
+    linear-gradient(180deg, #205568, #102b3b);
+}
+.pad-gta-aim.is-pressed {
+  border-color: #b6f4ff;
+  box-shadow: inset 0 2px 10px rgba(103, 224, 245, 0.25), 0 0 18px rgba(34, 211, 238, 0.48);
+}
+.pad-gta-utility {
+  border-color: #72859a;
+  color: #e5edf7;
+  background-image:
+    linear-gradient(150deg, rgba(205, 222, 244, 0.15), transparent 44%),
+    linear-gradient(180deg, #39495b, #1b2735);
+}
+.pad-gta-vehicle {
+  border-color: #c99d4b;
+  color: #fff2cf;
+  background-image:
+    linear-gradient(150deg, rgba(255, 231, 177, 0.2), transparent 44%),
+    linear-gradient(180deg, #76551d, #332512);
+}
+.pad-gta-flight {
+  border-color: #54a9dc;
+  color: #e3f5ff;
+  background-image:
+    linear-gradient(150deg, rgba(184, 231, 255, 0.2), transparent 44%),
+    linear-gradient(180deg, #245b80, #142b42);
+}
+.pad-gta-jump {
+  border-color: #8fc86b;
+  color: #efffe5;
+  background-image:
+    linear-gradient(150deg, rgba(218, 255, 194, 0.2), transparent 44%),
+    linear-gradient(180deg, #416c2b, #1e351b);
+}
+.pad-gta-look {
+  border-color: rgba(87, 211, 225, 0.52);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.18), rgba(20, 37, 48, 0.52) 48%, rgba(6, 12, 18, 0.42) 100%),
+    radial-gradient(rgba(165, 243, 252, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 11px 11px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 30px rgba(34, 211, 238, 0.12), 0 0 18px rgba(34, 211, 238, 0.12);
+}
+.pad-gta-stick {
+  filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.2));
+}
+
 /* ---------- Realistic Analog Stick Well & Concave Knurled Cap ---------- */
 .pad-stick-well {
   border-radius: 9999px;
