@@ -42,9 +42,33 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     note: 'PC shooters, GTA V keyboard controls, and any desktop Windows game',
     accent: '#6366f1',
   },
+  gta5: {
+    id: 'gta5',
+    title: 'GTA V — Mobile Combat',
+    shortTitle: 'GTA Combat',
+    out: 'kbm',
+    note: 'PUBG-style four-finger HUD: move, camera, aim/fire, cover, sprint, weapons, interaction and character actions',
+    accent: '#f97316',
+  },
+  gta5drive: {
+    id: 'gta5drive',
+    title: 'GTA V — Cars / Bikes / Boats',
+    shortTitle: 'GTA Vehicles',
+    out: 'kbm',
+    note: 'WASD steering and throttle, drive-by aim/fire, handbrake, horn, lights, radio wheel, camera and bike lean',
+    accent: '#f59e0b',
+  },
+  gta5air: {
+    id: 'gta5air',
+    title: 'GTA V — Aircraft / Submersible',
+    shortTitle: 'GTA Air / Sea',
+    out: 'kbm',
+    note: 'WASD throttle/yaw, numpad pitch/roll/targeting, landing gear, VTOL/hook, and underwater ascend/descend',
+    accent: '#38bdf8',
+  },
 };
 
-export const LAYOUT_ORDER: LayoutId[] = ['gamepad', 'driving', 'mcpad', 'minecraft', 'fps'];
+export const LAYOUT_ORDER: LayoutId[] = ['gamepad', 'driving', 'gta5', 'gta5drive', 'gta5air', 'mcpad', 'minecraft', 'fps'];
 
 /**
  * Pure responsive layout generator on a 190 x 100 ergonomic design canvas.
@@ -325,6 +349,103 @@ export function buildLayout(name: LayoutId, W: number, H: number): ControlItem[]
     mouse('fire', 'FIRE', 'left', R(3, 48, 22, 22), { cls: 'btn mc-hit' });
     mouse('aim', 'AIM', 'right', R(3, 72, 22, 22), { cls: 'btn mc-utility' });
     key('jump', 'JUMP', 'space', R(30, 62, 24, 24), { cls: 'btn mc-jump' });
+
+  } else if (name === 'gta5') {
+    topBar();
+    add(
+      { id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo', icon: 'car', label: '' },
+      M(30, 3, 10, 8)
+    );
+    add(
+      { id: 'gtaLook', kind: 'look', cls: 'look keyboard-look gta-look', label: 'DRAG TO AIM / LOOK', tap: false, fs: 0.16 },
+      M(-43, 26, 78, 68)
+    );
+    add({ id: 'move', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+
+    // Left thumb stays on movement; left index handles sprint, cover and weapon-wheel holds.
+    key('sprint', 'SPRINT', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD' });
+    key('cover', 'COVER', 'q', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'Q' });
+    key('weapon', 'WEAPON', 'tab', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD TAB' });
+    key('stealth', 'STEALTH', 'ctrl', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: 'CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD ALT' });
+    key('phone', 'PHONE', 'up', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('onlineMenu', 'MENU', 'm', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('pause', 'PAUSE', 'esc', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    key('special', 'SPECIAL', 'capslock', L(3, 52, 38, 8), { cls: 'btn gta-utility', sub: 'CAPS LOCK' });
+
+    // Right index/thumb cluster mirrors a mobile shooter: separate held RMB aim and LMB fire zones.
+    mouse('aim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'HOLD · RMB' });
+    mouse('fire', 'FIRE', 'left', R(4, 21, 22, 22), { cls: 'btn gta-fire', sub: 'HOLD · LMB' });
+    key('reload', 'RELOAD', 'r', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'R' });
+    key('interact', 'ACTION', 'e', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('enterVehicle', 'VEHICLE', 'f', R(28, 40, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('camera', 'CAMERA', 'v', R(28, 52, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('jump', 'JUMP', 'space', R(4, 72, 22, 22), { cls: 'btn gta-jump', sub: 'SPACE' });
+  } else if (name === 'gta5drive') {
+    topBar();
+    add(
+      { id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo active', icon: 'car', label: '' },
+      M(30, 3, 10, 8)
+    );
+    add(
+      { id: 'driveLook', kind: 'look', cls: 'look drive-look gta-look', label: 'DRAG TO AIM / LOOK', tap: false, fs: 0.16 },
+      M(-43, 26, 78, 68)
+    );
+    add({ id: 'driveMove', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+
+    // Ground vehicles share WASD across throttle, brake and steering. Bike lean is held separately.
+    key('leanForward', 'LEAN +', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SHIFT' });
+    key('leanBack', 'LEAN −', 'ctrl', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD ALT' });
+    key('phone', 'PHONE', 'up', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('onlineMenu', 'MENU', 'm', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+    key('pause', 'PAUSE', 'esc', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+
+    mouse('driveAim', 'AIM', 'right', R(4, 4, 22, 14), { cls: 'btn gta-aim', sub: 'RMB' });
+    mouse('driveFire', 'DRIVE-BY', 'left', R(4, 21, 22, 22), { cls: 'btn gta-fire', sub: 'LMB' });
+    key('horn', 'HORN', 'e', R(28, 4, 18, 10), { cls: 'btn gta-utility', sub: 'E' });
+    key('exitVehicle', 'EXIT', 'f', R(28, 16, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    key('lights', 'LIGHTS', 'h', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
+    key('camera', 'CAMERA', 'v', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', R(28, 52, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('radioWheel', 'RADIO', 'q', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'HOLD Q' });
+    key('handbrake', 'HANDBRAKE', 'space', R(4, 72, 22, 22), { cls: 'btn gta-jump', sub: 'SPACE' });
+  } else if (name === 'gta5air') {
+    topBar();
+    add(
+      { id: 'driveMode', kind: 'ui', ui: 'drive', cls: 'ui mode-switch mode-logo active', icon: 'car', label: '' },
+      M(30, 3, 10, 8)
+    );
+    add(
+      { id: 'airLook', kind: 'look', cls: 'look drive-look gta-look', label: 'DRAG TO LOOK', tap: false, fs: 0.16 },
+      M(-43, 26, 78, 68)
+    );
+    add({ id: 'airMove', kind: 'stick', cls: 'stick gta-stick', keys: true, cap: 'WASD' }, L(5, 63, 34, 34));
+
+    // WASD handles throttle/yaw. Numpad controls remain explicit for aircraft and submersibles.
+    key('subAscend', 'ASCEND', 'shift', L(3, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SUB · SHIFT' });
+    key('subDescend', 'DESCEND', 'ctrl', L(23, 4, 18, 10), { cls: 'btn gta-utility', sub: 'SUB · CTRL' });
+    key('character', 'CHAR', 'alt', L(3, 16, 18, 10), { cls: 'btn gta-utility', sub: 'ALT' });
+    key('phone', 'PHONE', 'up', L(23, 16, 18, 10), { cls: 'btn gta-utility', sub: '↑' });
+    key('pause', 'PAUSE', 'esc', L(3, 28, 18, 10), { cls: 'btn gta-utility', sub: 'ESC' });
+    key('camera', 'CAMERA', 'v', L(23, 28, 18, 10), { cls: 'btn gta-utility', sub: 'V' });
+    key('lookBehind', 'LOOK BACK', 'c', L(3, 40, 18, 10), { cls: 'btn gta-utility', sub: 'C' });
+    key('onlineMenu', 'MENU', 'm', L(23, 40, 18, 10), { cls: 'btn gta-utility', sub: 'M' });
+
+    key('pitchDown', 'PITCH ↓', 'num8', R(4, 4, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 8' });
+    key('pitchUp', 'PITCH ↑', 'num5', R(4, 16, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 5' });
+    key('rollLeft', 'ROLL ←', 'num4', R(4, 28, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 4' });
+    key('rollRight', 'ROLL →', 'num6', R(4, 40, 22, 10), { cls: 'btn gta-flight', sub: 'NUM 6' });
+    key('targetLeft', 'TARGET ←', 'num7', R(28, 4, 18, 10), { cls: 'btn gta-utility', sub: 'NUM 7' });
+    key('targetRight', 'TARGET →', 'num9', R(28, 16, 18, 10), { cls: 'btn gta-utility', sub: 'NUM 9' });
+    key('landingGear', 'LAND GEAR', 'g', R(28, 28, 18, 10), { cls: 'btn gta-utility', sub: 'G' });
+    key('weaponCamera', 'WPN CAM', 'insert', R(28, 40, 18, 10), { cls: 'btn gta-utility', sub: 'INSERT' });
+    key('hookVtol', 'HOOK / VTOL', 'e', R(28, 52, 18, 10), { cls: 'btn gta-vehicle', sub: 'E' });
+    key('airLights', 'LIGHTS', 'h', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
+    key('airExit', 'EXIT', 'f', R(28, 76, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
+    mouse('airFire', 'FIRE', 'left', R(4, 58, 22, 18), { cls: 'btn gta-fire', sub: 'LMB' });
+    key('airFireAlt', 'FIRE ALT', 'space', R(4, 78, 22, 14), { cls: 'btn gta-jump', sub: 'SPACE' });
   }
 
   return items;
