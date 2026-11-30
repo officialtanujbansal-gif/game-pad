@@ -336,8 +336,8 @@ function buildLayout(name, W, H) {
     key('hookVtol', 'HOOK / VTOL', 'e', R(28, 52, 18, 10), { cls: 'btn gta-vehicle', sub: 'E' });
     key('airLights', 'LIGHTS', 'h', R(28, 64, 18, 10), { cls: 'btn gta-utility', sub: 'H' });
     key('airExit', 'EXIT', 'f', R(28, 76, 18, 10), { cls: 'btn gta-vehicle', sub: 'F' });
-    mouse('airAim', 'AIM', 'right', R(4, 58, 22, 18), { cls: 'btn gta-aim', sub: 'RMB' });
-    mouse('airFire', 'FIRE', 'left', R(4, 78, 22, 14), { cls: 'btn gta-fire', sub: 'LMB' });
+    mouse('airMouseControl', 'MOUSE CTRL', 'left', R(4, 58, 22, 18), { cls: 'btn gta-aim', sub: 'HOLD · LMB' });
+    key('airFire', 'FIRE', 'space', R(4, 78, 22, 14), { cls: 'btn gta-fire', sub: 'SPACE' });
   } else if (name === 'fps') {
     lookArea(false);
     topBar();
