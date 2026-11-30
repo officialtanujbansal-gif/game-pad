@@ -1,4 +1,4 @@
-export type LayoutId = 'gamepad' | 'driving' | 'mcpad' | 'minecraft' | 'fps';
+export type LayoutId = 'gamepad' | 'driving' | 'mcpad' | 'minecraft' | 'fps' | 'gta5' | 'gta5drive' | 'gta5air';
 
 export type OutputMode = 'pad' | 'kbm';
 
@@ -157,6 +157,42 @@ export const DEFAULT_PROFILES: GamepadProfile[] = [
     deadzone: 0.06,
     vib: true,
     tap: true,
+    audioClick: true,
+    updatedAt: 1700000000000,
+  },
+  {
+    id: 'gta5-mobile-combat',
+    name: 'GTA V — Mobile Combat',
+    layout: 'gta5',
+    sens: 1.9,
+    gain: 1.25,
+    deadzone: 0.08,
+    vib: true,
+    tap: false,
+    audioClick: true,
+    updatedAt: 1700000000000,
+  },
+  {
+    id: 'gta5-mobile-vehicles',
+    name: 'GTA V — Mobile Vehicles',
+    layout: 'gta5drive',
+    sens: 1.7,
+    gain: 1.2,
+    deadzone: 0.06,
+    vib: true,
+    tap: false,
+    audioClick: true,
+    updatedAt: 1700000000000,
+  },
+  {
+    id: 'gta5-mobile-air-sea',
+    name: 'GTA V — Aircraft / Submersible',
+    layout: 'gta5air',
+    sens: 1.5,
+    gain: 1.2,
+    deadzone: 0.06,
+    vib: true,
+    tap: false,
     audioClick: true,
     updatedAt: 1700000000000,
   },
